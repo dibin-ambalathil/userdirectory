@@ -7,6 +7,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: Data Source=/data/app.db
+      ConnectionStrings__PostgreSql: ${ConnectionStrings__PostgreSql:-}
       Auth__Authority: https://YOUR_OIDC_DOMAIN/
       Auth__Audience: user-directory-api
       Auth__RequireHttpsMetadata: "false"

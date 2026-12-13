@@ -49,6 +49,8 @@ public static class AuthSeeder
         IHostEnvironment hostEnvironment,
         CancellationToken cancellationToken = default)
     {
+        var useDevelopmentAccounts = hostEnvironment.IsDevelopment() && dbContext.Database.IsSqlite();
+
         // Ensure the "Admin" role exists
         var adminRole = await dbContext.AuthRoles
             .FirstOrDefaultAsync(role => role.Name == "Admin", cancellationToken);
@@ -70,7 +72,7 @@ public static class AuthSeeder
         }
 
         // Seed the standard test user (always in Development; config-driven otherwise)
-        var seedUser = ResolveSeedUser(configuration, hostEnvironment);
+        var seedUser = ResolveSeedUser(configuration, useDevelopmentAccounts);
         if (seedUser is not null)
         {
             var authUser = await UpsertAuthUserAsync(dbContext, seedUser, cancellationToken);
@@ -82,7 +84,7 @@ public static class AuthSeeder
             }
 
             // Assign Admin role in development, or in production if explicitly configured
-            var shouldAssignAdminRole = hostEnvironment.IsDevelopment() || IsSeedUserAdmin(configuration);
+            var shouldAssignAdminRole = useDevelopmentAccounts || IsSeedUserAdmin(configuration);
             if (shouldAssignAdminRole && authUser.UserRoles.All(assignment => assignment.RoleId != adminRole.Id))
             {
                 authUser.UserRoles.Add(new AuthUserRole(authUser.Id, adminRole.Id));
@@ -90,7 +92,7 @@ public static class AuthSeeder
         }
 
         // Seed the dedicated admin user (always in Development; config-driven otherwise)
-        var seedAdmin = ResolveSeedAdminUser(configuration, hostEnvironment);
+        var seedAdmin = ResolveSeedAdminUser(configuration, useDevelopmentAccounts);
         if (seedAdmin is not null)
         {
             var adminUser = await UpsertAuthUserAsync(dbContext, seedAdmin, cancellationToken);
@@ -160,10 +162,10 @@ public static class AuthSeeder
     /// In Development, returns hardcoded test credentials.
     /// In other environments, reads from configuration keys; returns null if any key is missing.
     /// </summary>
-    private static SeedUserDefinition? ResolveSeedUser(IConfiguration configuration, IHostEnvironment hostEnvironment)
+    private static SeedUserDefinition? ResolveSeedUser(IConfiguration configuration, bool useDevelopmentAccounts)
     {
         // In development environment, always seed with default test user
-        if (hostEnvironment.IsDevelopment())
+        if (useDevelopmentAccounts)
         {
             return new SeedUserDefinition(SeedEmail, SeedPassword, SeedFirstName, SeedLastName);
         }
@@ -192,10 +194,10 @@ public static class AuthSeeder
     /// In Development, returns hardcoded admin credentials.
     /// In other environments, reads from configuration keys; returns null if any key is missing.
     /// </summary>
-    private static SeedUserDefinition? ResolveSeedAdminUser(IConfiguration configuration, IHostEnvironment hostEnvironment)
+    private static SeedUserDefinition? ResolveSeedAdminUser(IConfiguration configuration, bool useDevelopmentAccounts)
     {
         // In development environment, always seed with default admin user
-        if (hostEnvironment.IsDevelopment())
+        if (useDevelopmentAccounts)
         {
             return new SeedUserDefinition(SeedAdminEmail, SeedAdminPassword, SeedAdminFirstName, SeedAdminLastName);
         }

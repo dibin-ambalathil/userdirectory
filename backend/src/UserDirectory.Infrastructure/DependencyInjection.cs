@@ -13,10 +13,19 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? "Data Source=/data/app.db";
-
-        services.AddDbContext<UserDirectoryDbContext>(options => options.UseSqlite(connectionString));
+        var postgresConnection = configuration.GetConnectionString("PostgreSql");
+        if (!string.IsNullOrWhiteSpace(postgresConnection))
+        {
+            var connectionString = PostgreSqlConnection.Normalize(postgresConnection.Trim());
+            services.AddDbContext<UserDirectoryDbContext, PostgreSqlDbContext>(
+                options => options.UseNpgsql(connectionString));
+        }
+        else
+        {
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? "Data Source=/data/app.db";
+            services.AddDbContext<UserDirectoryDbContext>(options => options.UseSqlite(connectionString));
+        }
         services.AddScoped<IUserRepository, UserRepository>();
 
         return services;
@@ -29,22 +38,21 @@ public static class DependencyInjection
         var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         var hostEnvironment = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
 
-        // Ensure the database directory exists (important for SQLite)
-        var dataSource = dbContext.Database.GetDbConnection().DataSource;
-        if (!string.IsNullOrWhiteSpace(dataSource))
+        if (dbContext.Database.IsSqlite())
         {
-            var directory = Path.GetDirectoryName(dataSource);
+            var directory = Path.GetDirectoryName(dbContext.Database.GetDbConnection().DataSource);
             if (!string.IsNullOrWhiteSpace(directory))
             {
                 Directory.CreateDirectory(directory);
             }
         }
 
-        // Run database migrations
         await dbContext.Database.MigrateAsync();
 
-        // Seed initial data (users, roles, etc.)
-        await UserSeeder.SeedAsync(dbContext);
+        if (dbContext.Database.IsSqlite())
+        {
+            await UserSeeder.SeedAsync(dbContext);
+        }
         await AuthSeeder.SeedAsync(dbContext, configuration, hostEnvironment);
     }
 }

@@ -312,3 +312,129 @@ body {
     margin-top: 1rem;
   }
 }
+
+.site-footer {
+  margin-top: auto;
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.site-footer nav button,
+.site-footer a,
+.chat-mode {
+  color: var(--brand-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font: inherit;
+}
+
+.site-footer nav button,
+.chat-mode {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chat-mode {
+  justify-self: start;
+  padding: 0;
+}
+
+.chat-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text-main);
+  background: var(--card-bg);
+}
+
+.chat-dialog::backdrop {
+  background: rgb(19 34 58 / 50%);
+}
+
+.chat-dialog h2,
+.chat-dialog p,
+.chat-room h1 {
+  margin: 0 0 0.6rem;
+}
+
+.chat-unlock {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.chat-actions,
+.chat-room-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.chat-room-header {
+  justify-content: space-between;
+}
+
+.chat-room-header p {
+  margin: 0 0 0.6rem;
+  color: var(--text-soft);
+}
+
+.chat-tenant code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.chat-history {
+  min-height: 12rem;
+  max-height: 50vh;
+  overflow: auto;
+  margin: 0.55rem 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  background: var(--bg-start);
+}
+
+.chat-message + .chat-message {
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.chat-message div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+}
+
+.chat-message time,
+.chat-empty {
+  color: var(--text-soft);
+}
+
+.chat-message p {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+}
+
+.chat-message p,
+.chat-message strong {
+  overflow-wrap: anywhere;
+}
+
+.chat-room textarea {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.7rem;
+  resize: vertical;
+  font: inherit;
+}
+
+.chat-error {
+  color: var(--danger);
+  margin: 0;
+}

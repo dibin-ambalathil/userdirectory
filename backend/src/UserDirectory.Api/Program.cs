@@ -60,6 +60,7 @@ if (authOptions.LocalJwtKey.Length < 32)
 }
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<UserDirectory.Api.Controllers.ChatUpdates>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSingleton(authOptions);
 builder.Services.AddScoped<IUserCredentialVerifier, DatabaseUserCredentialVerifier>();
@@ -151,7 +152,9 @@ builder.Services
         options.RequireHttpsMetadata = authOptions.RequireHttpsMetadata;
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options => options.AddPolicy("ChatAccount", policy => policy
+    .RequireAuthenticatedUser()
+    .RequireClaim(System.Security.Claims.ClaimTypes.NameIdentifier)));
 
 var app = builder.Build();
 
