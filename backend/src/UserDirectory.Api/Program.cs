@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -45,8 +44,8 @@ authOptions.LoginRateLimitPerMinute = Math.Max(authOptions.LoginRateLimitPerMinu
 
 if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(authOptions.LocalJwtKey))
 {
-    // Keep local development convenient without persisting a reusable key in source files.
-    authOptions.LocalJwtKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+    authOptions.LocalJwtKey = DevelopmentJwtKey.LoadOrCreate(
+        Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "data")));
 }
 
 if (string.IsNullOrWhiteSpace(authOptions.LocalJwtKey))
