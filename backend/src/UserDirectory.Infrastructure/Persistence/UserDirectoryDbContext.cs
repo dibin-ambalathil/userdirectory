@@ -3,14 +3,9 @@ using UserDirectory.Domain.Entities;
 
 namespace UserDirectory.Infrastructure.Persistence;
 
-public class UserDirectoryDbContext : DbContext
+public sealed class UserDirectoryDbContext : DbContext
 {
     public UserDirectoryDbContext(DbContextOptions<UserDirectoryDbContext> options)
-        : this((DbContextOptions)options)
-    {
-    }
-
-    protected UserDirectoryDbContext(DbContextOptions options)
         : base(options)
     {
     }

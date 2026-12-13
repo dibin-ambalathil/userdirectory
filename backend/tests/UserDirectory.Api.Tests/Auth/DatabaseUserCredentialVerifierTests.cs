@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using UserDirectory.Api.Auth;
 using UserDirectory.Api.Auth.Services;
@@ -8,22 +7,15 @@ using UserDirectory.Infrastructure.Security;
 
 namespace UserDirectory.Api.Tests.Auth;
 
-public sealed class DatabaseUserCredentialVerifierTests : IDisposable
+public sealed class DatabaseUserCredentialVerifierTests
 {
-    private readonly SqliteConnection _connection;
     private readonly DbContextOptions<UserDirectoryDbContext> _dbOptions;
 
     public DatabaseUserCredentialVerifierTests()
     {
-        _connection = new SqliteConnection("Data Source=:memory:");
-        _connection.Open();
-
         _dbOptions = new DbContextOptionsBuilder<UserDirectoryDbContext>()
-            .UseSqlite(_connection)
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
-
-        using var dbContext = new UserDirectoryDbContext(_dbOptions);
-        dbContext.Database.EnsureCreated();
     }
 
     [Fact]
@@ -78,11 +70,6 @@ public sealed class DatabaseUserCredentialVerifierTests : IDisposable
         Assert.Equal(0, user.FailedLoginAttempts);
         Assert.Null(user.LockoutEndAt);
         Assert.NotNull(user.LastLoginAt);
-    }
-
-    public void Dispose()
-    {
-        _connection.Dispose();
     }
 
     private async Task<Guid> SeedUserAsync(string email, string password, bool markAsPreviouslyLocked = false)

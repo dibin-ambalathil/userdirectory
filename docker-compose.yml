@@ -6,15 +6,23 @@ services:
     container_name: userdirectory-api
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: Data Source=/data/app.db
-      ConnectionStrings__PostgreSql: ${ConnectionStrings__PostgreSql:-}
+      ConnectionStrings__PostgreSql: ${ConnectionStrings__PostgreSql:?Set the PostgreSQL connection string}
+      Auth__LocalJwtKey: ${Auth__LocalJwtKey:-}
+      Auth__SeedAdminEmail: ${Auth__SeedAdminEmail:-}
+      Auth__SeedAdminPassword: ${Auth__SeedAdminPassword:-}
+      Auth__SeedAdminFirstName: ${Auth__SeedAdminFirstName:-}
+      Auth__SeedAdminLastName: ${Auth__SeedAdminLastName:-}
+      Auth__SeedUserEmail: ${Auth__SeedUserEmail:-}
+      Auth__SeedUserPassword: ${Auth__SeedUserPassword:-}
+      Auth__SeedUserFirstName: ${Auth__SeedUserFirstName:-}
+      Auth__SeedUserLastName: ${Auth__SeedUserLastName:-}
       Auth__Authority: https://YOUR_OIDC_DOMAIN/
       Auth__Audience: user-directory-api
       Auth__RequireHttpsMetadata: "false"
     ports:
       - "8080:8080"
     volumes:
-      - sqlite-data:/data
+      - development-auth:/data
 
   frontend:
     build:
@@ -29,4 +37,4 @@ services:
       - "3000:80"
 
 volumes:
-  sqlite-data:
+  development-auth:

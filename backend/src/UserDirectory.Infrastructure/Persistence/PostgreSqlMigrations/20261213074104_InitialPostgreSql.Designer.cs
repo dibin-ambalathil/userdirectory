@@ -11,7 +11,7 @@ using UserDirectory.Infrastructure.Persistence;
 
 namespace UserDirectory.Infrastructure.Persistence.PostgreSqlMigrations
 {
-    [DbContext(typeof(PostgreSqlDbContext))]
+    [DbContext(typeof(UserDirectoryDbContext))]
     [Migration("20261213074104_InitialPostgreSql")]
     partial class InitialPostgreSql
     {
